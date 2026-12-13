@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.db
+.env
+.env.*
+!.env.example
+data/
+*.db-*
+*.sqlite*
+*.log
+*.pem
+*.key
+*.tsbuildinfo
