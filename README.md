@@ -2,15 +2,16 @@
 
 FindYourInvestor helps founders decide **who to pitch and what to ask**. It turns a startup brief into a ranked shortlist, shows the source excerpts behind each match, and prepares an outreach draft for the founder to review.
 
-[Watch the 2:42 demo](https://youtu.be/MiZc3KthbQg) · [Jump to founder approval](https://www.youtube.com/watch?v=MiZc3KthbQg&t=124s) · [Judge guide](submission/JUDGE_GUIDE.md) · [AI disclosure](HETIC_AI_Disclosure_Statement.md)
+[Watch the 2:42 demo](https://youtu.be/MiZc3KthbQg) · [Jump to founder approval](https://www.youtube.com/watch?v=MiZc3KthbQg&t=124s) · [Architecture](submission/ARCHITECTURE.png) · [AI disclosure](HETIC_AI_Disclosure_Statement.md)
 
 ## Try it without installing anything
 
 1. [Download the project ZIP](https://github.com/Priyanka03318/FindYourInvestor/archive/refs/heads/main.zip), extract it, and open **`submission/TRY-FindYourInvestor.html`** in a desktop browser.
 2. Choose **Load saved sample** and open **Monsoon Ventures**. Its ₹300 crore fund total leaves two questions open. Does it invest at pre-seed, and would it write a ₹50 lakh cheque?
-3. Edit the draft, explain why you want to follow up, approve the message and choose **Export approved JSON**.
+3. Choose **Accept** to save the lead. Edit the draft, enter a reason for following up and select **Approve draft & add to queue**.
+4. In the outreach queue, choose **Export approved JSON**. To simulate a reply, open **Track response** → **Mark as sent** → **Log reply**.
 
-The sample uses fictional investors and browser storage. It works offline with no keys, model downloads or API calls. The video shows a separate recorded research run.
+The sample uses fictional investors and browser storage. It works offline with no keys, model downloads or API calls. The video replays a real research run. No investor was contacted.
 
 ## How the agent evaluates fit
 
@@ -23,7 +24,7 @@ In the recorded run, Supply Chain Labs scored **75/100** because sources support
 | Geography | An excerpt described investing across India. An office address alone would be insufficient. |
 | Cheque size | No retrieved passage confirmed a ₹50 lakh investment. |
 
-The founder asked the fund directly, **“Would you consider a ₹50 lakh investment at pre-seed?”**
+The founder turned the gap into a question in the draft. **“Would you consider a ₹50 lakh investment at pre-seed?”**
 
 ## How it works
 
@@ -41,9 +42,11 @@ The founder asked the fund directly, **“Would you consider a ₹50 lakh invest
 
 </details>
 
-## Run live research
+## Run the app locally
 
-Use Python 3.11+, Node.js 22.12+, [Ollama](https://ollama.com/) and a [Tavily](https://www.tavily.com/) free-tier key. Start Ollama before pulling the model.
+Use Python 3.11+ and Node.js 22.12+. For **Load saved sample**, skip the Ollama and `.env` steps below. This lets you try the FastAPI approval flow and SQLite storage without credentials.
+
+For **Research investors**, start [Ollama](https://ollama.com/) before pulling the model and use a [Tavily](https://www.tavily.com/) free-tier key.
 
 <details>
 <summary>Windows PowerShell</summary>
@@ -58,7 +61,7 @@ ollama pull qwen3:4b
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Set `TAVILY_API_KEY` in `.env`. Start each service from the project root in a separate terminal.
+For live research, set `TAVILY_API_KEY` in `.env`. Start each service from the project root in a separate terminal.
 
 ```powershell
 # Terminal 1
@@ -87,11 +90,11 @@ ollama pull qwen3:4b
 cp -n .env.example .env
 ```
 
-Set `TAVILY_API_KEY` locally. Run `.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001` in one terminal and `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` in another.
+For live research, set `TAVILY_API_KEY` in `.env`. Run `.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001` in one terminal and `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` in another.
 
 </details>
 
-Open [FindYourInvestor](http://127.0.0.1:5173) and choose **Research investors**. Check [API health](http://127.0.0.1:8001/api/health) if setup fails.
+Open [FindYourInvestor](http://127.0.0.1:5173) and choose **Load saved sample** or **Research investors**. Check [API health](http://127.0.0.1:8001/api/health) if setup fails.
 
 **Budget.** A run uses 4–7 automatic searches. **Verify investor** and **Find more** each use one more, capped at 50 per run. Keep paid overages disabled.
 

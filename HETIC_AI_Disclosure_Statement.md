@@ -16,7 +16,7 @@ The team used Tavily's free tier with no paid credits or overages for the record
 
 ## Development and demo production
 
-OpenAI Codex assisted with code, workflow design, tests, documentation, script drafting and video editing. OpenAI image generation assisted with the video thumbnail. Local Whisper base.en through sherpa-onnx assisted with English subtitles. Local Pocket TTS was explored on earlier drafts. The final narration is a human recording by Priyanka. FFmpeg, Python, Pillow and NumPy supported media production. None of these development or production tools is called by the running agent. No judge needs an OpenAI account.
+OpenAI Codex assisted with code, workflow design, tests, documentation, script drafting and video editing. OpenAI image generation assisted with the video thumbnail. Local Whisper base.en through sherpa-onnx assisted with English subtitles. Local Pocket TTS was explored on earlier drafts. The final narration is a human recording by Priyanka. FFmpeg, Python, Pillow and NumPy supported media production. None of these development or production tools is called by the running agent. The app runs without an OpenAI account.
 
 ## System used
 

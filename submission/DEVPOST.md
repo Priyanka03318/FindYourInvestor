@@ -26,7 +26,7 @@ Local inference sometimes timed out. We separated discovery from review so a fou
 
 ## Accomplishments that we're proud of
 
-The demo makes an uncertain result useful. The founder can challenge a claim, change the message and preserve the reason for reaching out alongside the approved wording and citations. A judge can try this decision without an API key.
+The demo makes an uncertain result useful. The founder can challenge a claim, change the message and preserve the reason for reaching out alongside the approved wording and citations. Anyone can try this decision without an API key.
 
 ## What we learned
 

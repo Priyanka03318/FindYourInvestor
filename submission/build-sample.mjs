@@ -5,7 +5,7 @@ import {writeFileSync} from 'node:fs'
 // Force the existing sample fallback and suppress provider requests and remote fonts.
 const bundle=await build({
  configFile:false,envDir:false,publicDir:false,plugins:[{
-  name:'offline-judge-sample',enforce:'pre',
+  name:'offline-sample',enforce:'pre',
   transform(code,id){
    if(id.endsWith('/src/App.tsx')){
     const transformed=code.replace(/\bfetch\(/g,'offlineFetch(')
@@ -31,6 +31,6 @@ const offlineCSS=`
 .sample-btn:hover{background:#114a40}
 h1,h2,h3,h4,.hero h1,.brand-name{font-family:'Segoe UI',Arial,sans-serif}
 @media(max-width:900px){.side-label,.brand>div:nth-child(2){display:none}.sidebar .nav-item{font-size:0}.sidebar .nav-count{display:none}}`
-const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src \'none\'"><title>FindYourInvestor | Offline judge sample</title><style>'+css+offlineCSS+'</style></head><body><div id="root"></div><script type="module">'+js+'</script></body></html>'
+const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src \'none\'"><title>FindYourInvestor | Offline demo</title><style>'+css+offlineCSS+'</style></head><body><div id="root"></div><script type="module">'+js+'</script></body></html>'
 writeFileSync('submission/TRY-FindYourInvestor.html',html)
 console.log('Standalone file',html.length)
