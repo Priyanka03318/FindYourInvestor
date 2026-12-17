@@ -10,6 +10,40 @@ from backend import main
 from backend.main import validate_quotes
 
 class EvidenceHarnessTests(unittest.TestCase):
+    def test_tracking_lifecycle(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(main,'DB',Path(tmp)/'test.db'), TestClient(main.app) as client:
+            with main.closing(main.db()) as con, con:
+                data={'candidates':[{'id':'lead','recommendation':'Contact'}]}
+                con.execute('INSERT INTO runs VALUES(?,?,?,?,?)',('id',main.NOW(),'Demo','sample',json.dumps(data)))
+            payload=dict(startup='Demo',candidate_id='lead',recipient='Fund',draft='Our approved draft')
+            approved=client.post('/api/queue',json=payload).json()
+            path='/api/queue/'+approved['id']+'/tracking'
+            def log(item,action,code=200,**kwargs):
+                response=client.patch(path,json=dict(action=action,version=item.get('trackingVersion',item['approvedAt']),**kwargs))
+                self.assertEqual(response.status_code,code)
+                return response.json()
+            log(approved,'reply',409,outcome='Other')
+            sent=log(approved,'sent')
+            log(approved,'sent',409)
+            log(sent,'sent',409)
+            log(sent,'reply',422)
+            first=log(sent,'reply',outcome='Interested',note='Private note')
+            log(sent,'undo',409)
+            second=log(first,'reply',outcome='Meeting requested')
+            self.assertEqual(client.get('/api/queue').json()[0],second)
+            self.assertEqual(len(second['replies']),2)
+            self.assertEqual(client.post('/api/queue',json=payload).status_code,409)
+            exported=client.get('/api/export').json()['entries'][0]
+            self.assertNotIn('replies',exported)
+            self.assertEqual(exported['draft'],approved['draft'])
+            previous=log(second,'undo')
+            self.assertEqual(first['replies'],previous['replies'])
+            waiting=log(previous,'undo')
+            self.assertEqual(waiting['sentAt'],sent['sentAt'])
+            self.assertNotIn('sentAt',log(waiting,'undo'))
+            client.delete(path.removesuffix('/tracking'))
+            log(waiting,'sent',404)
+
     def test_ollama_structured_request_uses_local_model_only(self):
         payload={'candidates':[]}
         response=unittest.mock.Mock(); response.json.return_value={'message':{'content':json.dumps(payload)}}; response.raise_for_status.return_value=None

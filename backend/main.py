@@ -84,9 +84,9 @@ class Extraction(BaseModel):
     candidates: list[Lead] = Field(max_length=3)
 
 DEMO = [
- {"id":"dispatch-fund","name":"Frontier Mobility Fund","kind":"Fund","affiliation":"Frontier Capital","recommendation":"Contact","score":94,"reason":"Explicitly backs pre-seed logistics software in India, with a published ₹50L–₹2Cr initial check range.","discovery":"We invest in early-stage technology companies transforming supply chains and mobility across India.","sources":[{"id":"s1","channel":"web","type":"Official fund thesis","title":"Frontier Capital — Investment focus","url":"https://example.org/frontier/thesis","retrieved":"2026-12-12T09:10:00Z","published":"Updated 2026","excerpt":"We invest at pre-seed and seed in logistics, supply chain, and mobility software across India. Initial checks range from ₹50 lakh to ₹2 crore."},{"id":"s2","channel":"linkedin","type":"Indexed LinkedIn result","title":"Frontier Capital invests in logistics technology","url":"https://www.linkedin.com/company/frontier-capital/","retrieved":"2026-12-12T09:10:00Z","published":"2026","excerpt":"Frontier Capital is backing founders modernizing freight and dispatch operations in India."}],"criteria":[{"name":"Stage","status":"Supported","value":"Pre-seed and seed","sourceIds":["s1"],"quote":"We invest at pre-seed and seed"},{"name":"Sector","status":"Supported","value":"Logistics and supply chain","sourceIds":["s1"],"quote":"logistics, supply chain, and mobility software"},{"name":"Geography","status":"Supported","value":"India","sourceIds":["s1"],"quote":"across India"},{"name":"Check size","status":"Supported","value":"₹50 lakh–₹2 crore","sourceIds":["s1"],"quote":"Initial checks range from ₹50 lakh to ₹2 crore."}],"draft":"Hi Frontier team, I noticed your focus on pre-seed logistics and supply chain software in India. We’re building DispatchLane, a B2B logistics SaaS product helping teams improve dispatch reliability, and we’ve tested dispatch alerts with two regional carriers. Would you be open to a short conversation about what we’re learning?","draftSource":"s1"},
- {"id":"dispatch-verify","name":"Monsoon Ventures","kind":"Fund","affiliation":"Monsoon Ventures","recommendation":"Verify first","score":72,"reason":"Stage, sector, and geography align; the published ₹300 crore figure is a fundraise total, not an individual check size.","discovery":"Monsoon Ventures backs technology-led supply chain and logistics businesses in India.","sources":[{"id":"s3","channel":"web","type":"Official portfolio page","title":"Monsoon Ventures — Portfolio","url":"https://example.org/monsoon/portfolio","retrieved":"2026-12-12T09:10:00Z","published":"2025","excerpt":"We partner with seed and Series A companies using technology to improve Indian supply chains."},{"id":"s4","channel":"web","type":"Deal announcement","title":"Monsoon Ventures closes ₹300 crore fund","url":"https://example.org/monsoon/fund-close","retrieved":"2026-12-12T09:10:00Z","published":"2025","excerpt":"Monsoon Ventures announced the close of its ₹300 crore second fund."}],"criteria":[{"name":"Stage","status":"Supported","value":"Seed and Series A","sourceIds":["s3"],"quote":"We partner with seed and Series A companies"},{"name":"Sector","status":"Supported","value":"Supply chain technology","sourceIds":["s3"],"quote":"technology to improve Indian supply chains"},{"name":"Geography","status":"Supported","value":"India","sourceIds":["s3"],"quote":"Indian supply chains"},{"name":"Check size","status":"Unknown","value":"No individual check disclosed","sourceIds":["s4"],"quote":"₹300 crore second fund"}],"draft":"","draftSource":None},
- {"id":"dispatch-conflict","name":"Harborline Ventures","kind":"Fund","affiliation":"Harborline Ventures","recommendation":"Skip","score":38,"reason":"A current fund thesis says Series A only, conflicting with an older directory listing that says pre-seed.","discovery":"Harborline Ventures invests in enterprise and logistics technology.","sources":[{"id":"s5","channel":"web","type":"Current official thesis","title":"Harborline — Fund strategy","url":"https://example.org/harborline/strategy","retrieved":"2026-12-12T09:10:00Z","published":"Updated 2026","excerpt":"Our current fund invests in Series A enterprise software companies in North America."},{"id":"s6","channel":"web","type":"Directory listing","title":"Harborline Ventures profile","url":"https://example.org/directory/harborline","retrieved":"2026-12-12T09:10:00Z","published":"2021","excerpt":"Harborline Ventures considers pre-seed opportunities in logistics and enterprise software."}],"criteria":[{"name":"Stage","status":"Conflict","value":"Current: Series A · Directory: pre-seed (2021)","sourceIds":["s5","s6"],"quote":"Our current fund invests in Series A enterprise software companies"},{"name":"Sector","status":"Supported","value":"Enterprise software","sourceIds":["s5"],"quote":"enterprise software companies"},{"name":"Geography","status":"Mismatch","value":"North America only","sourceIds":["s5"],"quote":"in North America"},{"name":"Check size","status":"Unknown","value":"Not disclosed","sourceIds":[],"quote":""}],"draft":"","draftSource":None}
+ {"id":"dispatch-fund","name":"Frontier Mobility Fund","kind":"Fund","affiliation":"Frontier Capital","recommendation":"Contact","score":100,"reason":"Explicitly backs pre-seed logistics software in India, with a published ₹50L–₹2Cr initial check range.","discovery":"We invest in early-stage technology companies transforming supply chains and mobility across India.","sources":[{"id":"s1","channel":"web","type":"Official fund thesis","title":"Frontier Capital — Investment focus","url":"https://example.org/frontier/thesis","retrieved":"2026-12-12T09:10:00Z","published":"Updated 2026","excerpt":"We invest at pre-seed and seed in logistics, supply chain, and mobility software across India. Initial checks range from ₹50 lakh to ₹2 crore."},{"id":"s2","channel":"linkedin","type":"Indexed LinkedIn result","title":"Frontier Capital invests in logistics technology","url":"https://www.linkedin.com/company/frontier-capital/","retrieved":"2026-12-12T09:10:00Z","published":"2026","excerpt":"Frontier Capital is backing founders modernizing freight and dispatch operations in India."}],"criteria":[{"name":"Stage","status":"Supported","value":"Pre-seed and seed","sourceIds":["s1"],"quote":"We invest at pre-seed and seed"},{"name":"Sector","status":"Supported","value":"Logistics and supply chain","sourceIds":["s1"],"quote":"logistics, supply chain, and mobility software"},{"name":"Geography","status":"Supported","value":"India","sourceIds":["s1"],"quote":"across India"},{"name":"Check size","status":"Supported","value":"₹50 lakh–₹2 crore","sourceIds":["s1"],"quote":"Initial checks range from ₹50 lakh to ₹2 crore."}],"draft":"Hi Frontier team, I noticed your focus on pre-seed logistics and supply chain software in India. We’re building DispatchLane, a B2B logistics SaaS product helping teams improve dispatch reliability, and we’ve tested dispatch alerts with two regional carriers. Would you be open to a short conversation about what we’re learning?","draftSource":"s1"},
+ {"id":"dispatch-verify","name":"Monsoon Ventures","kind":"Fund","affiliation":"Monsoon Ventures","recommendation":"Verify first","score":50,"reason":"Sector and geography align. Pre-seed is unconfirmed, and the published ₹300 crore figure is a fundraise total, not an individual check size.","discovery":"Monsoon Ventures backs technology-led supply chain and logistics businesses in India.","sources":[{"id":"s3","channel":"web","type":"Official portfolio page","title":"Monsoon Ventures — Portfolio","url":"https://example.org/monsoon/portfolio","retrieved":"2026-12-12T09:10:00Z","published":"2025","excerpt":"We partner with seed and Series A companies using technology to improve Indian supply chains."},{"id":"s4","channel":"web","type":"Deal announcement","title":"Monsoon Ventures closes ₹300 crore fund","url":"https://example.org/monsoon/fund-close","retrieved":"2026-12-12T09:10:00Z","published":"2025","excerpt":"Monsoon Ventures announced the close of its ₹300 crore second fund."}],"criteria":[{"name":"Stage","status":"Unknown","value":"Seed and Series A listed. Pre-seed unconfirmed.","sourceIds":["s3"],"quote":"We partner with seed and Series A companies"},{"name":"Sector","status":"Supported","value":"Supply chain technology","sourceIds":["s3"],"quote":"technology to improve Indian supply chains"},{"name":"Geography","status":"Supported","value":"India","sourceIds":["s3"],"quote":"Indian supply chains"},{"name":"Check size","status":"Unknown","value":"No individual check disclosed","sourceIds":["s4"],"quote":"₹300 crore second fund"}],"draft":"","draftSource":None},
+ {"id":"dispatch-conflict","name":"Harborline Ventures","kind":"Fund","affiliation":"Harborline Ventures","recommendation":"Skip","score":25,"reason":"A current fund thesis says Series A only, conflicting with an older directory listing that says pre-seed.","discovery":"Harborline Ventures invests in enterprise and logistics technology.","sources":[{"id":"s5","channel":"web","type":"Current official thesis","title":"Harborline — Fund strategy","url":"https://example.org/harborline/strategy","retrieved":"2026-12-12T09:10:00Z","published":"Updated 2026","excerpt":"Our current fund invests in Series A enterprise software companies in North America."},{"id":"s6","channel":"web","type":"Directory listing","title":"Harborline Ventures profile","url":"https://example.org/directory/harborline","retrieved":"2026-12-12T09:10:00Z","published":"2021","excerpt":"Harborline Ventures considers pre-seed opportunities in logistics and enterprise software."}],"criteria":[{"name":"Stage","status":"Conflict","value":"Current: Series A · Directory: pre-seed (2021)","sourceIds":["s5","s6"],"quote":"Our current fund invests in Series A enterprise software companies"},{"name":"Sector","status":"Supported","value":"Logistics software in the older directory","sourceIds":["s6"],"quote":"logistics and enterprise software"},{"name":"Geography","status":"Mismatch","value":"North America only","sourceIds":["s5"],"quote":"in North America"},{"name":"Check size","status":"Unknown","value":"Not disclosed","sourceIds":[],"quote":""}],"draft":"","draftSource":None}
 ]
 
 async def tavily_search(query:str, channel:str, limit:int=5):
@@ -578,6 +578,44 @@ async def extend_run(run_id:str,candidate_id:str=''):
 @app.get('/api/queue')
 def queue():
     con=db(); out=[json.loads(x['payload']) for x in con.execute('SELECT payload FROM queue ORDER BY updated_at DESC')]; con.close(); return out
+
+class TrackingUpdate(BaseModel):
+    action: Literal['sent','reply','undo']
+    version: str
+    outcome: Literal['Interested','Meeting requested','More information','Passed','Other'] | None = None
+    note: str = Field(default='', max_length=2000)
+
+@app.patch('/api/queue/{item_id}/tracking')
+def track(item_id: str, change: TrackingUpdate):
+    with closing(db()) as con, con:
+        con.execute('BEGIN IMMEDIATE')
+        row=con.execute('SELECT payload FROM queue WHERE id=?',(item_id,)).fetchone()
+        if not row:
+            raise HTTPException(404,'Draft no longer available.')
+        item=json.loads(row['payload'])
+        if not item.get('approved') or change.version != item.get('trackingVersion',item['approvedAt']):
+            raise HTTPException(409,'This draft changed. Refresh before updating it.')
+        now=NOW()
+        replies=item.setdefault('replies',[])
+        if change.action=='sent':
+            if item.get('sentAt'):
+                raise HTTPException(409,'Already marked as sent.')
+            item['sentAt']=now
+        elif not item.get('sentAt'):
+            raise HTTPException(409,'Mark the message as sent first.')
+        elif change.action=='reply':
+            if not change.outcome:
+                raise HTTPException(422,'Select a reply outcome.')
+            replies.append(dict(loggedAt=now,outcome=change.outcome,note=change.note.strip()))
+        elif replies:
+            replies.pop()
+        else:
+            del item['sentAt']
+        item['trackingVersion']=now
+        con.execute('UPDATE queue SET payload=?,updated_at=? WHERE id=?',
+                    (json.dumps(item,ensure_ascii=False),now,item_id))
+        return item
+
 @app.post('/api/queue')
 def approve(a:Approval):
     if not a.draft.strip(): raise HTTPException(status_code=400,detail='Draft is empty')
@@ -592,14 +630,23 @@ def approve(a:Approval):
     if a.override_reason.strip() and len(a.override_reason.strip())<8: con.close(); raise HTTPException(status_code=400,detail='Override reason must be at least 8 characters')
     cited=[s for s in (candidate or {}).get('sources',[]) if s.get('id') in set(a.sources)]
     item={'contacts':candidate.get('contacts',{}),'sample':candidate.get('sample',False),'id':str(uuid.uuid4()),'startup':a.startup,'candidateId':a.candidate_id,'recipient':a.recipient,'draft':a.draft,'recommendation':(candidate or {}).get('recommendation','Manual override'),'sourceIds':a.sources,'sources':[{k:s.get(k) for k in ('id','title','type','url','retrieved','published')} for s in cited],'overrideReason':a.override_reason,'approvedAt':NOW(),'approved':True}
-    existing=con.execute('SELECT id FROM queue WHERE startup=? AND candidate_id=?',(a.startup,a.candidate_id)).fetchone()
+    con.execute('BEGIN IMMEDIATE')
+    existing=con.execute('SELECT id,payload FROM queue WHERE startup=? AND candidate_id=?',(a.startup,a.candidate_id)).fetchone()
+    if existing and json.loads(existing['payload']).get('sentAt'):
+        con.close()
+        raise HTTPException(409,'A sent message cannot be edited. Check Responses.')
     if existing: item['id']=existing['id']
     con.execute('INSERT OR REPLACE INTO queue VALUES(?,?,?,?,?)',(item['id'],a.startup,a.candidate_id,json.dumps(item,ensure_ascii=False),NOW())); con.commit(); con.close(); return item
 @app.delete('/api/queue/{item_id}')
 def remove(item_id:str):
     con=db(); con.execute('DELETE FROM queue WHERE id=?',(item_id,)); con.commit(); con.close(); return {'ok':True}
 @app.get('/api/export')
-def export(): return {'exportedAt':NOW(),'entries':queue()}
+def export():
+    entries=queue()
+    for item in entries:
+        item.pop('replies',None)
+        item.pop('trackingVersion',None)
+    return {'exportedAt':NOW(),'entries':entries}
 @app.get('/api/runs')
 def runs():
     con=db(); out=[{'id':x['id'],'createdAt':x['created_at'],'startup':x['startup'],'mode':x['mode'],**{k:v for k,v in json.loads(x['payload']).items() if k!='brief'}} for x in con.execute('SELECT * FROM runs ORDER BY created_at DESC LIMIT 50')]; con.close(); return out

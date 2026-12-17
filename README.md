@@ -1,110 +1,100 @@
-# HETIC Investor Intelligence
+# FindYourInvestor
 
-A local fundraising research desk for a founder to discover investors, inspect the evidence, edit an outreach draft, and approve it before exporting. Research is advisory; messages are always sent manually by the founder.
+FindYourInvestor helps founders decide **who to pitch and what to ask**. It turns a startup brief into a ranked shortlist, shows the source excerpts behind each match, and prepares an outreach draft for the founder to review.
 
-## Quick start (Windows PowerShell)
+[Watch the 2:42 demo](https://youtu.be/MiZc3KthbQg) · [Jump to founder approval](https://www.youtube.com/watch?v=MiZc3KthbQg&t=124s) · [Judge guide](submission/JUDGE_GUIDE.md) · [AI disclosure](HETIC_AI_Disclosure_Statement.md)
 
-Requires Python 3.11+ and Node.js 20+.
+## Try it without installing anything
+
+1. [Download the project ZIP](https://github.com/Priyanka03318/FindYourInvestor/archive/refs/heads/main.zip), extract it, and open **`submission/TRY-FindYourInvestor.html`** in a desktop browser.
+2. Choose **Load saved sample** and open **Monsoon Ventures**. Its ₹300 crore fund total leaves two questions open. Does it invest at pre-seed, and would it write a ₹50 lakh cheque?
+3. Edit the draft, explain why you want to follow up, approve the message and choose **Export approved JSON**.
+
+The sample uses fictional investors and browser storage. It works offline with no keys, model downloads or API calls. The video shows a separate recorded research run.
+
+## How the agent evaluates fit
+
+In the recorded run, Supply Chain Labs scored **75/100** because sources supported three of four requested criteria. The score measures evidence coverage, so it cannot predict funding odds.
+
+| Criterion | Finding in the recorded run |
+| --- | --- |
+| Stage | A profile explicitly mentioned pre-seed. |
+| Sector | The fund listed logistics among its investment areas. |
+| Geography | An excerpt described investing across India. An office address alone would be insufficient. |
+| Cheque size | No retrieved passage confirmed a ₹50 lakh investment. |
+
+The founder asked the fund directly, **“Would you consider a ₹50 lakh investment at pre-seed?”**
+
+## How it works
+
+| Step | What happens |
+| --- | --- |
+| Search | FastAPI checks Ollama and the search key, then launches four Tavily queries across the web and publicly indexed LinkedIn and X pages. React receives progress via Server-Sent Events. |
+| Review | Python merges duplicates and prioritises three leads. Local Qwen3 4B selects numbered passages. Python checks quotes against the excerpts and flags gaps. Timed-out reviews can be retried individually. |
+| Approve | Accepting a lead saves it for follow-up. Only approved wording enters the export queue. Approving a weaker match requires a reason of at least eight characters. |
+| Follow up | Send manually, then log replies in **Responses**. The app has no inbox access. Reply notes stay out of exports. |
+
+<details>
+<summary>View the architecture diagram</summary>
+
+![Research, evidence checks, approval and follow-up](submission/ARCHITECTURE.png)
+
+</details>
+
+## Run live research
+
+Use Python 3.11+, Node.js 22.12+, [Ollama](https://ollama.com/) and a [Tavily](https://www.tavily.com/) free-tier key. Start Ollama before pulling the model.
+
+<details>
+<summary>Windows PowerShell</summary>
 
 ```powershell
 git clone https://github.com/Priyanka03318/FindYourInvestor.git
 Set-Location FindYourInvestor
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r backend\requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+npm.cmd ci
+ollama pull qwen3:4b
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Edit `.env` and set `TAVILY_API_KEY` to a Tavily free-tier key. The model runs locally through Ollama; this hackathon build has no hosted or paid LLM fallback. Start Ollama and download the free model before launching:
+Set `TAVILY_API_KEY` in `.env`. Start each service from the project root in a separate terminal.
 
 ```powershell
-# Start only if the Ollama desktop service is not already running
-ollama serve
-# In another terminal:
-ollama pull qwen3:4b
-```
-
-Then start the API and UI in separate terminals:
-
-```powershell
-# Terminal 1: API
-.\.venv\Scripts\Activate.ps1
-uvicorn backend.main:app --reload --port 8001
+# Terminal 1
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
 ```
 
 ```powershell
-# Terminal 2: UI
-npm install
-npm run dev
+# Terminal 2
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open <http://localhost:5173>. Click **Load saved sample** for a complete fictional run without API keys, internet, or Ollama. Click **Research investors** for Tavily free-tier search and local Qwen3 4B extraction. The API checks Ollama reachability and model installation before it spends any Tavily search credits. The API reads `.env` from the project root.
+</details>
 
-### Fedora
+<details>
+<summary>Linux and macOS setup</summary>
+
+With Ollama running, open a terminal and run these commands.
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-python -m pip install -r backend/requirements.txt
-cp .env.example .env
-# Edit .env with a Tavily free-tier key
-uvicorn backend.main:app --reload --port 8001
+git clone https://github.com/Priyanka03318/FindYourInvestor.git
+cd FindYourInvestor
+python3 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements.txt
+npm ci
+ollama pull qwen3:4b
+cp -n .env.example .env
 ```
 
-In another terminal: `npm install && npm run dev`, then open <http://localhost:5173>.
+Set `TAVILY_API_KEY` locally. Run `.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8001` in one terminal and `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` in another.
 
-## Configuration
+</details>
 
-| Variable | Purpose |
-|---|---|
-| `TAVILY_API_KEY` | Tavily Search API key (public web and domain-filtered indexed LinkedIn/X search) |
-| `LLM_PROVIDER` | Fixed to `ollama` in the HETIC hackathon build; hosted providers are not called |
-| `OLLAMA_URL` | Local Ollama endpoint, `http://localhost:11434` |
-| `OLLAMA_MODEL` | Local free model, `qwen3:4b` |
-| `DATABASE_PATH` | SQLite location, default `./data/investors.db` |
-| `FRONTEND_ORIGIN` | CORS origin, default `http://localhost:5173` |
+Open [FindYourInvestor](http://127.0.0.1:5173) and choose **Research investors**. Check [API health](http://127.0.0.1:8001/api/health) if setup fails.
 
-The app uses Ollama's local chat API with JSON Schema-constrained responses and disables optional reasoning for extraction. Python validates the returned structure and checks quotes against retrieved excerpts. Each review has 30 seconds within a shared 65-second review budget. Timed-out cards stay available for manual inspection. If Ollama is offline, the app says so before search. If Qwen3 is missing, it asks you to run `ollama pull qwen3:4b` before search. Do not expose the Ollama port to an untrusted network.
+**Budget.** A run uses 4–7 automatic searches. **Verify investor** and **Find more** each use one more, capped at 50 per run. Keep paid overages disabled.
 
-## Research and evidence behavior
+**Privacy.** Tavily receives search criteria and investor names. Inference stays local. SQLite stores runs and approvals. The browser caches the queue and decisions.
 
-- Four bounded initial searches run concurrently: two web searches, one LinkedIn-domain search, and one X/Twitter-domain search. Each lane reports **Found results**, **No indexed results**, or **Unavailable**. Coverage reflects public results indexed by Tavily; it is not direct LinkedIn/X access, and absence is not evidence of absence.
-- Tavily free-tier calls are made server-side. Social hosts are validated after retrieval. Four initial searches run in parallel, followed by at most one targeted web lookup for each of up to three candidates: normally 4–7 calls and never more than the hard cap of 50; retries are disabled. Named fund profiles appear as provisional cards. Qwen extracts names when no profile matches. It evaluates up to five attributed snippets per candidate in sequence. Each card updates as its review finishes. Check Tavily's current free-tier quota before a live demo.
-- The model returns candidate claims and source IDs. Python checks each quote against retrieved excerpts. Unsupported/missing assessments become unknown. Retrieved text is treated as untrusted input. The sample's fictional sources are clearly marked in the UI and are never presented as live.
-- SQLite stores run metadata, candidate evidence, and approved drafts. Queue uniqueness is by startup and candidate. A non-contact recommendation needs a founder override reason at the API boundary. The queue supports inline editing and reapproval; only the saved approved version exports. If the local API is unreachable during sample mode, the bundled fictional sample and browser-origin local storage keep the demo flow available until the API returns.
-- Only local Ollama with `qwen3:4b` is active for model work. No paid or hosted model fallback exists. Tavily is used on its free tier for live search; the saved sample requires no service or key.
-
-## Demo script (90 seconds)
-
-1. **0:00–0:12** — Say: “DispatchLane is raising a pre-seed round for logistics software in India; we need at least ₹50 lakh checks.” Point to the brief and the explicit permission for the pilot statement.
-2. **0:12–0:25** — Click **Load saved sample**. Call out the saved fictional label and watch web, LinkedIn, and X coverage statuses arrive.
-3. **0:25–0:42** — Open Frontier Mobility Fund. Walk through the official thesis quote and each supported stage, sector, geography, and check size criterion. Open its indexed LinkedIn source.
-4. **0:42–0:56** — Open Monsoon Ventures. Explain that ₹300 crore is a fund size, not an investor check, so check size stays unconfirmed. Show the suggested introduction and select **Use reason** to enable approval. Open Harborline to show the current thesis and old directory conflict.
-5. **0:56–1:13** — Return to Frontier, edit the personalization, and click **Approve draft & add to queue**. Note that no message is sent by the app.
-6. **1:13–1:30** — Open **Outreach queue**, show approval time/provenance, and click **Export approved JSON**.
-
-## Evaluation notes
-
-No founder-versus-agent timing study has been run. Record comparable batches, including all review/edit time, factual corrections, unsuitable investors accepted, and decisions changed after source inspection. Results template:
-
-| Batch | Method | Prospects reviewed | Total minutes | Corrections | Unsuitable accepted | Decisions changed | Conditions |
-|---|---|---:|---:|---:|---:|---:|---|
-| — | Founder usual workflow | — | — | — | — | — | — |
-| — | HETIC agent-assisted | — | — | — | — | — | — |
-
-## Known limitations
-
-- The live candidate review is bounded to four initial searches and up to three automatic web follow-ups before manual searches. Search retries are disabled. No automatic retries are attempted.
-- The demo's polished sample evidence uses reserved `example.org` links and fictional excerpts; do not treat them as real investors or open them as live citations.
-- Export is JSON. With the API available, sample/live run history and approved drafts persist in SQLite. In offline browser fallback, the queue persists in local storage for the same app origin and browser profile.
-
-
-## Shortlist and verification
-
-Four initial searches request up to 50 results in total. Named prospects are deduplicated and the list holds up to 50 investors. Up to three get automatic follow-ups and local reviews for speed. Select a card and click **Verify investor** to search for missing evidence and run a local review. **Find more** requests another batch. Each button uses one additional basic Tavily search within the same 50-call budget. A request can return duplicates or no additional evidence. Saved sample mode uses zero calls. Use a free account with paid overages disabled.
-
-
-### Recording the outreach queue
-
-With an empty queue, open **Outreach queue** to show two fictional previews. **Review sample draft** loads a saved research run without provider calls. Select a follow-up reason for a partial match or write at least eight characters. Approve the exact message to include it in the queue and export. Sample contacts use reserved .example addresses.
-
-Live profiles show attributed email addresses and labeled phone numbers when available in retrieved text. Published terms can appear even when they do not confirm the requested stage or minimum check. A reviewed fund with supporting evidence and no mismatch or conflict gets an editable introductory template for partial fit, with a link to the supporting excerpt. This adds no model or search calls.
+Built for the HETIC AI Agents for Founders Challenge. [Project story and time estimate](submission/DEVPOST.md) · [Human judgment](submission/DEVPOST.md#human-judgment) · [Responsible AI](submission/DEVPOST.md#responsible-ai)

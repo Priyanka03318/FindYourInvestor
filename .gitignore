@@ -13,3 +13,9 @@ data/
 *.pem
 *.key
 *.tsbuildinfo
+
+# Local submission workspace and generated bundles
+/START-HERE-Devpost.html
+/FindYourInvestor-Judges.zip
+/Demo-Video/
+/Devpost-Gallery/

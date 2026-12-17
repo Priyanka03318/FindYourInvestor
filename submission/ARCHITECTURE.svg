@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+<title id="title">FindYourInvestor | System architecture</title>
+<desc id="desc">A founder submits a brief in React. FastAPI checks local Ollama before Tavily searches. Qwen selects evidence by number. Python checks and ranks it. The founder can reject or approve an edited message. SQLite stores runs, drafts and reply notes. Approved JSON excludes reply notes. The founder sends manually.</desc>
+<defs>
+  <style>
+   text{font-family:'Segoe UI',Arial,sans-serif;fill:#142c46}
+   .title{font-weight:700;font-size:62px;letter-spacing:-2px}
+   .sub{font-size:28px;fill:#465c71}
+   .eyebrow{font-size:21px;font-weight:700;letter-spacing:3px;fill:#116653}
+   .block{font-size:32px;font-weight:700}
+   .caption{font-size:25px;fill:#364f67}
+   .small{font-size:22px;font-weight:600;fill:#415970}
+   .white{fill:white}
+   .mint{fill:#b8efda}
+   .card{fill:white;stroke:#ced9de;stroke-width:2}
+   .arrow{stroke:#236d65;stroke-width:4;fill:none;marker-end:url(#head)}
+  </style>
+  <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#236d65"/></marker>
+</defs>
+<rect width="1920" height="1080" fill="#f6f7f4"/>
+<text x="72" y="70" class="eyebrow">FINDYOURINVESTOR   /   SYSTEM ARCHITECTURE</text>
+<text x="72" y="149" class="title">From a startup brief to an approved draft</text>
+<text x="72" y="202" class="sub">Follow the arrows through a live run. Tavily receives search queries. Model inference runs locally.</text>
+<rect x="72" y="263" width="380" height="270" rx="19" class="card"/>
+<rect x="536" y="263" width="380" height="270" rx="19" class="card"/>
+<rect x="1000" y="263" width="380" height="270" rx="19" fill="#fff2de" stroke="#d5ad68" stroke-width="2"/>
+<rect x="1464" y="263" width="384" height="270" rx="19" class="card"/>
+<g class="arrow"><path d="M454 398H524"/><path d="M918 398H988"/><path d="M1382 398H1452"/><path d="M1656 535V605"/><path d="M1462 754H1392"/><path d="M998 754H928"/><path d="M534 754H464"/></g>
+<g class="eyebrow"><text x="100" y="313">01  /  FOUNDER</text><text x="564" y="313">02  /  LOCAL API</text><text x="1028" y="313" style="fill:#845019">03  /  EXTERNAL</text><text x="1492" y="313">04  /  LOCAL MODEL</text></g>
+<g class="block"><text x="100" y="369">React + TypeScript</text><text x="564" y="369">Python + FastAPI</text><text x="1028" y="369">Tavily search</text><text x="1492" y="369">Qwen3 4B</text></g>
+<g class="caption"><text x="100" y="419">Enter stage, sector,</text><text x="100" y="454">geography and optional</text><text x="100" y="489">cheque size.</text>
+<text x="564" y="419">Check Ollama and key.</text><text x="564" y="454">Launch four searches.</text><text x="564" y="489">Enforce the call budget.</text>
+<text x="1028" y="419">Return public web and</text><text x="1028" y="454">indexed LinkedIn / X</text><text x="1028" y="489">results to Python.</text>
+<text x="1492" y="419">Python groups leads.</text><text x="1492" y="454">Ollama returns numbered</text><text x="1492" y="489">evidence selections.</text></g>
+<path d="M1656 578H262V540" class="arrow" stroke-dasharray="9 7"/>
+<rect x="437" y="555" width="865" height="44" rx="16" fill="#f6f7f4"/>
+<text class="small" x="870" y="585" text-anchor="middle">FastAPI streams source counts and completed reviews to React via SSE</text>
+<rect x="1464" y="618" width="384" height="270" rx="19" class="card"/>
+<rect x="1000" y="618" width="380" height="270" rx="19" fill="#105b4e"/>
+<rect x="536" y="618" width="380" height="270" rx="19" class="card"/>
+<rect x="72" y="618" width="380" height="270" rx="19" class="card"/>
+<g class="eyebrow"><text x="1492" y="668">05  /  VALIDATION</text><text x="1028" y="668" class="mint">06  /  HUMAN CHECK</text><text x="564" y="668">07  /  LOCAL STORAGE</text><text x="100" y="668">08  /  FOLLOW-UP</text></g>
+<g class="block"><text x="1492" y="724">Python checks</text><text x="1028" y="724" class="white">Founder decides</text><text x="564" y="724">SQLite queue</text><text x="100" y="724">Manual sending</text></g>
+<g class="caption"><text x="1492" y="774">Match quotes to excerpts.</text><text x="1492" y="809">Flag gaps, rank leads</text><text x="1492" y="844">and prepare drafts.</text>
+<g class="white"><text x="1028" y="774" class="white">Inspect sources. Reject</text><text x="1028" y="809" class="white">or edit and approve.</text><text x="1028" y="844" class="white">Explain any override.</text></g>
+<text x="564" y="774">Save approved wording</text><text x="564" y="809">and citations. Export</text><text x="564" y="844">approved JSON only.</text>
+<text x="100" y="774">Send outside the app.</text><text x="100" y="809">Log replies manually.</text><text x="100" y="844">Notes stay out of export.</text></g>
+<rect x="72" y="934" width="1776" height="98" rx="18" fill="#172f49"/>
+<text class="eyebrow mint" x="104" y="995">SAVED SAMPLE</text>
+<text x="365" y="995" class="caption white">Fictional evidence bypasses search and inference. The same approval flow works in browser storage.</text>
+</svg>
