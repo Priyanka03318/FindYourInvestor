@@ -105,7 +105,7 @@ async def tavily_search(query:str, channel:str, limit:int=5):
     return results
 
 async def llm_json(system:str, prompt:str, schema:dict|None=None):
-    # HETIC build is local-model only. Never route a run to a hosted/paid API.
+    # Inference runs locally. Never route a run to a hosted/paid API.
     body={'model':OLLAMA_MODEL,'messages':[{'role':'system','content':system},{'role':'user','content':prompt}],'stream':False,'think':False,'format':schema or 'json','keep_alive':'15m','options':{'temperature':0,'num_predict':128}}
     url=OLLAMA_URL+'/api/chat'; headers={}
     async with httpx.AsyncClient(timeout=httpx.Timeout(65,connect=5),trust_env=False) as c:
@@ -484,7 +484,7 @@ async def event_stream(brief:Brief, request:Request):
 
 @asynccontextmanager
 async def lifespan(app): db().close(); yield
-app=FastAPI(title='HETIC Investor Intelligence',lifespan=lifespan)
+app=FastAPI(title='FindYourInvestor',lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=[os.getenv('FRONTEND_ORIGIN','http://localhost:5173')],allow_methods=['*'],allow_headers=['*'])
 @app.get('/api/health')
 async def health():

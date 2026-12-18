@@ -2,7 +2,7 @@
 
 FindYourInvestor helps founders decide **who to pitch and what to ask**. It turns a startup brief into a ranked shortlist, shows the source excerpts behind each match, and prepares an outreach draft for the founder to review.
 
-[Watch the 2:42 demo](https://youtu.be/MiZc3KthbQg) · [Jump to founder approval](https://www.youtube.com/watch?v=MiZc3KthbQg&t=124s) · [Architecture](submission/ARCHITECTURE.png) · [AI disclosure](HETIC_AI_Disclosure_Statement.md)
+[Watch the 2:42 demo](https://youtu.be/MiZc3KthbQg) · [Jump to founder approval](https://www.youtube.com/watch?v=MiZc3KthbQg&t=124s) · [Architecture](submission/ARCHITECTURE.png) · [AI disclosure](AI_Disclosure_Statement.md)
 
 ## Try it without installing anything
 
@@ -100,4 +100,4 @@ Open [FindYourInvestor](http://127.0.0.1:5173) and choose **Load saved sample** 
 
 **Privacy.** Tavily receives search criteria and investor names. Inference stays local. SQLite stores runs and approvals. The browser caches the queue and decisions.
 
-Built for the HETIC AI Agents for Founders Challenge. [Project story and time estimate](submission/DEVPOST.md) · [Human judgment](submission/DEVPOST.md#human-judgment) · [Responsible AI](submission/DEVPOST.md#responsible-ai)
+[Project story and time estimate](submission/DEVPOST.md) · [Human judgment](submission/DEVPOST.md#human-judgment) · [Responsible AI](submission/DEVPOST.md#responsible-ai)

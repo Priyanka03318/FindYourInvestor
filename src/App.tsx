@@ -12,7 +12,21 @@ const laneInfo:{[k:string]:{label:string;icon:string}}={web:{label:'Public web',
 function ranked(items:Candidate[]){const order:{[key:string]:number}={Contact:0,'Verify first':1,Skip:2};return [...items].sort((a,b)=>(order[a.recommendation]??3)-(order[b.recommendation]??3)||b.score-a.score)}
 type Decision='Accepted'|'Rejected'
 type ListView='Shortlist'|'Undecided'|Decision
-const decisionKey='hetic-investor-decisions-v1'
+// Keep existing decisions and drafts when upgrading from an older app namespace.
+function projectStorageKey(suffix:string, valid:(value:any)=>boolean){
+ const key='findyourinvestor-'+suffix
+ try{
+  if(localStorage.getItem(key)!==null)return key
+  const previous=Object.keys(localStorage).filter(name=>name.endsWith('-'+suffix))
+  if(previous.length===1){
+   const raw=localStorage.getItem(previous[0])
+   if(raw && valid(JSON.parse(raw)))localStorage.setItem(key,raw)
+  }
+ }catch{/* Storage can be unavailable on local files. */}
+ return key
+}
+const decisionKey=projectStorageKey('investor-decisions-v1',value=>value && typeof value==='object' && !Array.isArray(value) && Object.entries(value).every(([id,state])=>id.startsWith('[') && (state==='Accepted'||state==='Rejected')))
+const queueStorageKey=projectStorageKey('approved-queue',value=>Array.isArray(value) && value.every(item=>item && typeof item.candidateId==='string' && typeof item.startup==='string' && typeof item.draft==='string' && item.approved===true))
 function loadDecisions():Record<string,Decision>{
  try{return JSON.parse(localStorage.getItem(decisionKey)||'{}')||{}}catch{return {}}
 }
@@ -64,10 +78,10 @@ function App(){
  const [responseFocus,setResponseFocus]=useState('')
  function responses(id=''){setResponseFocus(id);setTab('responses');window.scrollTo(0,0)}
  function localItems():QueueItem[]{
-  try{return JSON.parse(localStorage.getItem('hetic-approved-queue')||'[]').filter((x:QueueItem)=>x.localOnly)}catch{return []}
+  try{return JSON.parse(localStorage.getItem(queueStorageKey)||'[]').filter((x:QueueItem)=>x.localOnly)}catch{return []}
  }
  function storeQueue(items:QueueItem[],requireStorage=false){
-  try{localStorage.setItem('hetic-approved-queue',JSON.stringify(items))}catch{if(requireStorage)throw new Error('Browser storage unavailable. Changes were not saved.')}
+  try{localStorage.setItem(queueStorageKey,JSON.stringify(items))}catch{if(requireStorage)throw new Error('Browser storage unavailable. Changes were not saved.')}
   latestQueue.current=items
   setQueue(items)
  }
@@ -88,7 +102,7 @@ function App(){
   }
   storeQueue(latestQueue.current.map(x=>x.id===q.id?updated:x),!!q.localOnly)
  }
- async function refreshQueue(){try{const res=await fetch('/api/queue');if(!res.ok)throw new Error();const remote:QueueItem[]=await res.json();const q=[...remote,...localItems().filter(x=>!remote.some(y=>y.candidateId===x.candidateId&&y.startup===x.startup))];storeQueue(q)}catch{try{setQueue(JSON.parse(localStorage.getItem('hetic-approved-queue')||'[]'))}catch{setQueue([])}}}
+ async function refreshQueue(){try{const res=await fetch('/api/queue');if(!res.ok)throw new Error();const remote:QueueItem[]=await res.json();const q=[...remote,...localItems().filter(x=>!remote.some(y=>y.candidateId===x.candidateId&&y.startup===x.startup))];storeQueue(q)}catch{try{setQueue(JSON.parse(localStorage.getItem(queueStorageKey)||'[]'))}catch{setQueue([])}}}
  useEffect(()=>{if(active)setDraft(active.draft||'')},[active?.id,active?.draft]);
  async function searchMore(id=''){
   if(busy||running||!runId||calls>=50)return;
@@ -138,14 +152,14 @@ function App(){
     saved=result
    }
    const next=[saved,...latestQueue.current.filter(item=>item.id!==saved.id)]
-   try{localStorage.setItem('hetic-approved-queue',JSON.stringify(next))}catch{if(!runId)throw new Error()}
+   try{localStorage.setItem(queueStorageKey,JSON.stringify(next))}catch{if(!runId)throw new Error()}
    setQueue(next)
    decide(active,'Accepted')
    setTab('queue');window.scrollTo(0,0)
   }catch{setSaveError('Could not confirm approval. Check the outreach queue before retrying.')}
   finally{setSaving(false)}
  }
-async function reapprove(q:QueueItem){const edited=queueDrafts[q.id]??q.draft;if(!edited.trim())return;if(q.localOnly){try{storeQueue(latestQueue.current.map(x=>x.id===q.id?{...x,draft:edited,approvedAt:new Date().toISOString()}:x),true);setEditingQueueId('')}catch{setNotice('Browser storage unavailable. Changes were not saved.')}return}const ids=q.sourceIds||q.sources.flatMap(s=>typeof s==='string'?[s]:[s.id]);try{const r=await fetch('/api/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({startup:q.startup,candidate_id:q.candidateId,recipient:q.recipient,draft:edited,sources:ids,override_reason:q.overrideReason})});if(!r.ok){setNotice('Reapproval failed. The previous draft is still saved.');return}}catch{if(mode!=='sample'||runId){setNotice('Could not confirm reapproval. Check the queue and retry.');return}const next=queue.map(x=>x.id===q.id?{...x,draft:edited,approvedAt:new Date().toISOString(),approved:true}:x);localStorage.setItem('hetic-approved-queue',JSON.stringify(next));setQueue(next)}setEditingQueueId('');await refreshQueue()}
+async function reapprove(q:QueueItem){const edited=queueDrafts[q.id]??q.draft;if(!edited.trim())return;if(q.localOnly){try{storeQueue(latestQueue.current.map(x=>x.id===q.id?{...x,draft:edited,approvedAt:new Date().toISOString()}:x),true);setEditingQueueId('')}catch{setNotice('Browser storage unavailable. Changes were not saved.')}return}const ids=q.sourceIds||q.sources.flatMap(s=>typeof s==='string'?[s]:[s.id]);try{const r=await fetch('/api/queue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({startup:q.startup,candidate_id:q.candidateId,recipient:q.recipient,draft:edited,sources:ids,override_reason:q.overrideReason})});if(!r.ok){setNotice('Reapproval failed. The previous draft is still saved.');return}}catch{if(mode!=='sample'||runId){setNotice('Could not confirm reapproval. Check the queue and retry.');return}const next=queue.map(x=>x.id===q.id?{...x,draft:edited,approvedAt:new Date().toISOString(),approved:true}:x);localStorage.setItem(queueStorageKey,JSON.stringify(next));setQueue(next)}setEditingQueueId('');await refreshQueue()}
 function editQueue(q:QueueItem){setEditingQueueId(q.id);setQueueDrafts(p=>({...p,[q.id]:q.draft}))}
  async function del(id:string){
   const q=queue.find(x=>x.id===id)
@@ -155,11 +169,11 @@ function editQueue(q:QueueItem){setEditingQueueId(q.id);setQueueDrafts(p=>({...p
    storeQueue(latestQueue.current.filter(x=>x.id!==id),!!q.localOnly)
   }catch{setNotice('Unable to remove the message. Please retry.')}
  }
- async function exportQueue(){try{if(queue.some(q=>q.localOnly))throw new Error();const r=await fetch('/api/export');if(!r.ok)throw new Error();window.location.href='/api/export'}catch{const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),entries:queue.map(({replies,trackingVersion,localOnly,...entry})=>entry)},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hetic-approved-outreach.json';a.click();URL.revokeObjectURL(a.href)}}
+ async function exportQueue(){try{if(queue.some(q=>q.localOnly))throw new Error();const r=await fetch('/api/export');if(!r.ok)throw new Error();window.location.href='/api/export'}catch{const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),entries:queue.map(({replies,trackingVersion,localOnly,...entry})=>entry)},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='findyourinvestor-approved-outreach.json';a.click();URL.revokeObjectURL(a.href)}}
  function setField(k:keyof Brief,v:string){setBrief(b=>({...b,[k]:v}))}
  const supported=active?.criteria.filter(c=>c.status==='Supported').length||0;
  const channelRows=['web','linkedin','x'];
- return <div className="app-shell"><aside className="sidebar"><div className="brand"><div className="brand-mark">H</div><div><div className="brand-name">hetic<span>.</span></div><div className="brand-sub">INVESTOR INTELLIGENCE</div></div></div><div className="side-label">WORKSPACE</div><button className={`nav-item ${tab==='research'?'active':''}`} onClick={()=>setTab('research')}><Search size={17}/>Research desk</button><button className={`nav-item ${tab==='queue'?'active':''}`} onClick={()=>{setTab('queue');window.scrollTo(0,0)}}><Mail size={17}/>Outreach queue<span className="nav-count">{queue.length||"Preview"}</span></button><button title="Responses" className={`nav-item ${tab==='responses'?'active':''}`} onClick={()=>responses()}><MessageSquare size={17}/>Responses<span className="nav-count">{queue.filter(q=>q.replies?.length).length}</span></button><div className="side-bottom"><div className="secure"><ShieldCheck size={16}/><span>Founder controlled<br/><b>Approval before export</b></span></div><div className="profile"><div className="avatar">A</div><div><b>Arjun Mehta</b><small>Founder workspace</small></div><ChevronDown size={15}/></div></div></aside>
+ return <div className="app-shell"><aside className="sidebar"><div className="brand"><div className="brand-mark">F</div><div><div className="brand-name">FindYourInvestor</div><div className="brand-sub">INVESTOR INTELLIGENCE</div></div></div><div className="side-label">WORKSPACE</div><button className={`nav-item ${tab==='research'?'active':''}`} onClick={()=>setTab('research')}><Search size={17}/>Research desk</button><button className={`nav-item ${tab==='queue'?'active':''}`} onClick={()=>{setTab('queue');window.scrollTo(0,0)}}><Mail size={17}/>Outreach queue<span className="nav-count">{queue.length||"Preview"}</span></button><button title="Responses" className={`nav-item ${tab==='responses'?'active':''}`} onClick={()=>responses()}><MessageSquare size={17}/>Responses<span className="nav-count">{queue.filter(q=>q.replies?.length).length}</span></button><div className="side-bottom"><div className="secure"><ShieldCheck size={16}/><span>Founder controlled<br/><b>Approval before export</b></span></div><div className="profile"><div className="avatar">A</div><div><b>Arjun Mehta</b><small>Founder workspace</small></div><ChevronDown size={15}/></div></div></aside>
  <main className="main"><header className="topbar"><div className="breadcrumb">Workspace <ChevronRight size={13}/> <b>{tab==='research'?'Research desk':tab==='responses'?'Responses':'Outreach queue'}</b></div><div className="top-actions"><span className="live-indicator"><i/> LOCAL DEMO</span><button className="icon-btn" title="How evidence works" onClick={()=>setNotice('Agent claims must cite exact retrieved excerpts. Unknown evidence stays unknown. Social search is indexed public coverage.') }><CircleHelp size={17}/></button></div></header>
  {tab==='responses'?<Responses queue={queue} save={track} focus={responseFocus} back={()=>setTab('queue')}/>:tab==='research'?<><section className="hero"><div><div className="eyebrow"><Sparkles size={14}/> FUNDRAISING WORKSPACE</div><h1>Find your next<br/><em>right-fit investor.</em></h1><p>Research with evidence. Reach out with confidence.</p></div><div className="hero-stat"><div className="stat-icon"><Users size={17}/></div><div><b>{cards.length?cards.length:'—'}</b><small>prospects found</small></div></div></section>
  <div className="workspace-grid"><section className="brief-card panel"><div className="panel-head"><div><div className="section-kicker">01 / YOUR COMPANY</div><h2>Startup brief</h2></div><span className="private-tag"><ShieldCheck size={13}/> Private</span></div><div className="form-grid"><label className="wide">Startup name<input value={brief.startup} onChange={e=>setField('startup',e.target.value)}/></label><label className="wide">One-line pitch<textarea rows={2} value={brief.pitch} onChange={e=>setField('pitch',e.target.value)}/></label><label>Sector<input value={brief.sector} onChange={e=>setField('sector',e.target.value)}/></label><label>Stage<select value={brief.stage} onChange={e=>setField('stage',e.target.value)}>{['Pre-seed','Seed','Series A','Series B'].map(x=><option key={x}>{x}</option>)}</select></label><label>Investor geography<input value={brief.geography} onChange={e=>setField('geography',e.target.value)}/></label><label>Minimum check<input value={brief.check_size} onChange={e=>setField('check_size',e.target.value)}/></label><label className="wide">Traction you permit us to mention<input value={brief.traction} onChange={e=>setField('traction',e.target.value)}/><small className="field-hint">Used only in a draft you review and approve.</small></label></div><button className="primary-btn" disabled={running||!!busy||!brief.startup||!brief.pitch} onClick={()=>research(false)}>{running?<LoaderCircle size={17} className="spin"/>:<Search size={16}/>} {running?'Researching investors…':'Research investors'}<span>→</span></button><button className="sample-btn" disabled={running||!!busy} onClick={()=>research(true)}><Play size={13} fill="currentColor"/> Load saved sample <span>·</span> no keys or internet</button><div className="provider-note">{health?.tavily?'Tavily key configured':'Live search needs TAVILY_API_KEY'} <span>·</span> {health?.ollama_status==='ready'?`Local Ollama ready · ${health.model}`:health?.setup_message||'Checking local Ollama…'}</div></section>
@@ -220,7 +234,7 @@ function editQueue(q:QueueItem){setEditingQueueId(q.id);setQueueDrafts(p=>({...p
  <div className="queue-draft">{c.draft}</div>
  <button className="manual-action" disabled={running||!!busy} onClick={()=>research(true,c.id)}>Review sample draft →</button>
  </article>)}</section>:<div className="queue-list">{queue.map(q=><div className="queue-item panel" key={q.id}><div className="queue-person"><div className="avatar">{q.recipient.slice(0,1)}</div><div><b>{q.recipient}</b><small>{q.startup} · Approved {new Date(q.approvedAt).toLocaleString()}</small></div><span className="approved-tag"><Check size={12}/> APPROVED</span></div><ContactInfo contacts={q.contacts} sample={q.sample||q.candidateId.startsWith("dispatch-")}/><div className="queue-draft">{editingQueueId===q.id?<textarea value={queueDrafts[q.id]??q.draft} onChange={e=>setQueueDrafts(p=>({...p,[q.id]:e.target.value}))}/>:q.draft}</div>{q.overrideReason&&<div className="override-note">Manual override: {q.overrideReason}</div>}<button className="track-link" onClick={()=>responses(q.id)}><MessageSquare size={16}/>{q.replies?.length?'View replies':q.sentAt?'Awaiting reply · Log reply':'Track response'} →</button><div className="queue-bottom"><span><ShieldCheck size={13}/> {q.sources.length} supporting sources saved</span>{!q.sentAt&&<Button variant="ghost" size="sm" className="edit-queue" onClick={()=>editingQueueId===q.id?reapprove(q):editQueue(q)}><FileText size={14}/> {editingQueueId===q.id?'Save & reapprove':'Edit draft'}</Button>}{editingQueueId===q.id&&<button className="cancel-edit" onClick={()=>setEditingQueueId('')}>Cancel</button>}<button onClick={()=>del(q.id)}><Trash2 size={14}/> Remove</button></div></div>)}</div>}</section>}
- <footer className="footer"><span>HETIC INVESTOR INTELLIGENCE</span><span>Evidence first · Founder approved · Manually sent</span></footer></main>{notice&&<div className="toast"><CheckCircle2 size={17}/>{notice}<button onClick={()=>setNotice('')}>×</button></div>}</div>
+ <footer className="footer"><span>FINDYOURINVESTOR</span><span>Evidence first · Founder approved · Manually sent</span></footer></main>{notice&&<div className="toast"><CheckCircle2 size={17}/>{notice}<button onClick={()=>setNotice('')}>×</button></div>}</div>
 }
 function Recommendation({value}:{value:string}){return <span className={`recommendation ${value.toLowerCase().replace(/ /g,'-')}`}><i/>{value}</span>}
 type DecisionButtonsProps={decision?:Decision;decide:(next?:Decision)=>void}

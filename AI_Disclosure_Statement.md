@@ -1,11 +1,11 @@
-# HETIC AI Disclosure Statement
+# AI Disclosure Statement
 
 FindYourInvestor helps a founder review investor evidence and prepare a message. The following counts cover one research run. Generation calls and search calls are counted separately.
 
 | Model or tool | Access and role | Estimated use |
 |---|---|---|
 | Qwen3 4B by the Qwen team, served locally by Ollama | Open weights. Selects evidence references, proposes names if parsing fails and writes one sentence for strong matches. | 0–7 generation calls in the automatic phase. Each manual verification adds 0–2. |
-| Tavily Search | Free tier required for the hackathon. Retrieves public snippets. Social results come from domain filters. | 4 initial basic searches and 0–3 follow-ups. Each manual search or verification adds one. 50 total per run including manual actions. |
+| Tavily Search | Free tier. Retrieves public snippets. Social results come from domain filters. | 4 initial basic searches and 0–3 follow-ups. Each manual search or verification adds one. 50 total per run including manual actions. |
 | Python, FastAPI, Uvicorn, HTTPX, Pydantic, python-dotenv | Local open-source software. Configuration, health checks, search, validation, event streaming and approval enforcement. | No separate AI service. Ollama model-list checks are local and excluded from generation totals. |
 | React, TypeScript, Vite, Tailwind CSS, PostCSS, Autoprefixer, Lucide, shadcn-style Button, clsx, tailwind-merge and class-variance-authority | Open-source UI and build dependencies. DM Sans and Manrope are requested from Google Fonts in the standard app. The standalone sample uses local font fallbacks. | No model calls. |
 | SQLite and browser storage | Local run history, draft queue, decisions and manual response tracking. | No external service calls. |
@@ -20,7 +20,7 @@ OpenAI Codex assisted with code, workflow design, tests, documentation, script d
 
 ## System used
 
-- Python identifies named fund profiles. Fallback name extraction, selection of evidence for each criterion and personalized draft wording use **Qwen3 4B through Ollama running locally**. The HETIC hackathon build has no hosted LLM provider or paid model fallback.
+- Python identifies named fund profiles. Fallback name extraction, selection of evidence for each criterion and personalized draft wording use **Qwen3 4B through Ollama running locally**. The app has no hosted LLM provider or paid model fallback.
 - Public web, indexed LinkedIn, and indexed X search use **Tavily's free tier**. Search coverage is based on Tavily's indexed public results and does not represent direct access to LinkedIn or X.
 - Codex was used during development to implement and revise the React/TypeScript interface, FastAPI research workflow, SQLite persistence, evidence checks, tests, and setup documentation. Codex is not called by the running application.
 
